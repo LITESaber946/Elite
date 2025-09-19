@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grammar Quiz - Nouns</title>
+  <style>
+    body {
+      font-family: 'Century Gothic', 'Gill Sans', 'Gill Sans MT', Calibri, sans-serif;
+      text-align: center;
+      padding: 20px;
+      font-size: 20px;
+    }
+    .hidden { display: none; }
+    .btn {
+      display: inline-block;
+      margin: 10px;
+      padding: 20px 40px;
+      font-size: 22px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #0077cc;
+      color: white;
+      transition: background 0.3s;
+      font-family: 'Century Gothic', sans-serif;
+    }
+    .btn:hover { background: #005fa3; }
+    .option-btn {
+      display: block;
+      margin: 15px auto;
+      padding: 15px 25px;
+      font-size: 20px;
+      border: 2px solid #0077cc;
+      border-radius: 10px;
+      background: white;
+      color: #0077cc;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: 70%;
+      font-family: 'Century Gothic', sans-serif;
+    }
+    .option-btn:hover { background: #0077cc; color: white; }
+    .selected { background: #0077cc !important; color: white !important; }
+    .answer-list { text-align: left; display: inline-block; margin-top: 20px; font-size: 18px; }
+    .answer-list li { margin: 8px 0; }
+    h1 { font-size: 36px; }
+    h2 { font-size: 28px; }
+  </style>
+</head>
+<body>
+  <h1>Grammar Quiz - Nouns</h1>
+
+  <div id="start-screen">
+    <h2>Select Difficulty</h2>
+    <button class="btn" onclick="startQuiz('grade1')">Grade 1–3</button>
+    <button class="btn" onclick="startQuiz('grade2')">Grade 4–7</button>
+    <button class="btn" onclick="startQuiz('grade3')">Grade 8+</button>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <div>
+      <button class="btn" id="prev-btn" onclick="prevQuestion()">Previous</button>
+      <button class="btn" id="next-btn" onclick="nextQuestion()">Next</button>
+      <button class="btn hidden" id="submit-btn" onclick="endQuiz()">Submit</button>
+    </div>
+  </div>
+
+  <div id="result-screen" class="hidden">
+    <h2>Quiz Finished!</h2>
+    <p id="score"></p>
+    <button class="btn" onclick="showAnswers()">View Correct Answers</button>
+    <ul id="answer-key" class="answer-list hidden"></ul>
+    <br>
+    <button class="btn" onclick="restartQuiz()">Play Again</button>
+  </div>
+
+  <script>
+    const questionPools = { /* same as before */
+      grade1: [
+        { q: "Where would you borrow storybooks?", a: "Library", o: ["School", "Park", "Restaurant", "Playground", "Bookshop", "Hospital", "Cinema", "Garden", "Museum", "Office"] },
+        { q: "What object helps you write your name?", a: "Pencil", o: ["Crayon", "Marker", "Eraser", "Sharpener", "Paper", "Notebook", "Brush", "Stick", "Book", "Desk"] },
+        { q: "Which of these is a pet animal?", a: "Cat", o: ["Doghouse", "Leash", "Bone", "Toy", "Bowl", "Cage", "Blanket", "Collar", "Kennel", "Whistle"] },
+        { q: "Who teaches in a classroom?", a: "Teacher", o: ["Student", "Principal", "Janitor", "Librarian", "Coach", "Guard", "Driver", "Nurse", "Visitor", "Clerk"] },
+        { q: "What can you eat at lunch?", a: "Apple", o: ["Plate", "Fork", "Glass", "Juice", "Napkin", "Tray", "Knife", "Cup", "Basket", "Table"] },
+        { q: "You sleep on a...?", a: "Bed", o: ["Pillow", "Sheet", "Blanket", "Wardrobe", "Couch", "Floor", "Rug", "Curtain", "Desk", "Chair"] },
+        { q: "What tells the time?", a: "Clock", o: ["Watchstrap", "Calendar", "Timer", "Bell", "Sundial", "Alarm", "Mirror", "Phone", "Lamp", "Sign"] }
+      ],
+      grade2: [
+        { q: "Which of these is a country?", a: "India", o: ["Asia", "London", "Earth", "Africa", "Pacific", "Paris", "Amazon", "Europe", "Tokyo", "Nile"] },
+        { q: "Which word names an emotion?", a: "Happiness", o: ["Chair", "Angry", "Bright", "Smile", "Friendship", "Fearless", "Song", "Courageous", "Laughing", "Sleepy"] },
+        { q: "A large group of soldiers is called?", a: "Army", o: ["Band", "Class", "Team", "Choir", "Fleet", "Crowd", "Pack", "Crew", "Tribe", "Colony"] },
+        { q: "What is the plural of leaf?", a: "Leaves", o: ["Leafs", "Leef", "Leafes", "Leves", "Loafs", "Loaves", "Lives", "Loofs", "Liefs", "Leavs"] },
+        { q: "Which festival is celebrated with lights?", a: "Diwali", o: ["Eid", "Christmas", "Thanksgiving", "Holi", "New Year", "Pongal", "Lohri", "Ramadan", "Onam", "Hanukkah"] },
+        { q: "Identify the city name.", a: "London", o: ["river", "mountain", "desert", "forest", "village", "ocean", "island", "country", "province", "continent"] },
+        { q: "Which word shows a feeling of danger?", a: "Fear", o: ["Bravery", "Calm", "Peace", "Love", "Care", "Joy", "Play", "Smart", "Smile", "Relax"] }
+      ],
+      grade3: [
+        { q: "The word 'Philosophy' is what type of noun?", a: "Abstract", o: ["Proper", "Collective", "Concrete", "Countable", "Uncountable", "Common", "Material", "Possessive", "Compound", "Gerund"] },
+        { q: "The word 'Parliament' is classified as?", a: "Institution", o: ["Abstract", "Person", "Place", "Thing", "Collective", "Proper", "Title", "Common", "Group", "Event"] },
+        { q: "What noun represents the smallest unit of matter?", a: "Atom", o: ["Molecule", "Cell", "Proton", "Electron", "Neutron", "Element", "Nucleus", "Compound", "Tissue", "Quark"] },
+        { q: "How do we classify 'Oxygen'?", a: "Element", o: ["Gas", "Matter", "Atom", "Compound", "Liquid", "Mixture", "Substance", "Material", "Object", "Thing"] },
+        { q: "The planet with rings is called?", a: "Saturn", o: ["Jupiter", "Earth", "Mars", "Venus", "Neptune", "Pluto", "Mercury", "Uranus", "Moon", "Sun"] },
+        { q: "A long fictional story is called?", a: "Novel", o: ["Poem", "Play", "Drama", "Short story", "Essay", "Epic", "Article", "Speech", "Fable", "Ballad"] },
+        { q: "Albert Einstein is known as a...?", a: "Scientist", o: ["Artist", "Doctor", "Teacher", "Inventor", "Engineer", "Politician", "Author", "Explorer", "Leader", "Musician"] }
+      ]
+    };
+
+    let questions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answers = {};
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function startQuiz(level) {
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      let pool = [...questionPools[level]];
+      questions = shuffle(pool).slice(0, 5);
+      currentQuestionIndex = 0;
+      score = 0;
+      answers = {};
+      document.getElementById('answer-key').classList.add('hidden');
+      document.getElementById('answer-key').innerHTML = '';
+      showQuestion();
+    }
+
+    function showQuestion() {
+      let qObj = questions[currentQuestionIndex];
+      document.getElementById('question').innerText = qObj.q;
+
+      let distractors = qObj.o.filter(opt => opt !== qObj.a);
+      let optionSample = shuffle([qObj.a, ...shuffle(distractors).slice(0, 3)]);
+
+      let optionsDiv = document.getElementById('options');
+      optionsDiv.innerHTML = '';
+      optionSample.forEach(opt => {
+        let btn = document.createElement('button');
+        btn.innerText = opt;
+        btn.classList.add('option-btn');
+        if (answers[currentQuestionIndex] === opt) btn.classList.add('selected');
+        btn.onclick = () => selectOption(btn, qObj.a, opt);
+        optionsDiv.appendChild(btn);
+      });
+
+      document.getElementById('prev-btn').style.display = currentQuestionIndex === 0 ? 'none' : 'inline-block';
+      document.getElementById('next-btn').style.display = currentQuestionIndex === questions.length - 1 ? 'none' : 'inline-block';
+      document.getElementById('submit-btn').style.display = currentQuestionIndex === questions.length - 1 ? 'inline-block' : 'none';
+    }
+
+    function selectOption(btn, correct, chosen) {
+      let buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      answers[currentQuestionIndex] = chosen;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < questions.length) {
+        showQuestion();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        showQuestion();
+      }
+    }
+
+    function endQuiz() {
+      score = 0;
+      questions.forEach((q, i) => {
+        if (answers[i] === q.a) score++;
+      });
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+      document.getElementById('score').innerText = `You scored ${score} out of ${questions.length}!`;
+    }
+
+    function showAnswers() {
+      let answerKey = document.getElementById('answer-key');
+      answerKey.innerHTML = '';
+      questions.forEach((q, i) => {
+        let li = document.createElement('li');
+        li.innerText = `Q${i+1}: ${q.q} → Correct Answer: ${q.a}`;
+        answerKey.appendChild(li);
+      });
+      answerKey.classList.remove('hidden');
+    }
+
+    function restartQuiz() {
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
